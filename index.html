@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2f6f9f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="DayFit">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>DayFit Planner</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/dayfit-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/dayfit-icon-192.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="DayFit Planner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">D</div>
+          <div>
+            <h1>DayFit</h1>
+            <p id="todayLabel"></p>
+          </div>
+          <button class="install-button" id="installApp" type="button" hidden>Install</button>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-tab active" type="button" data-view="dashboard"><span aria-hidden="true">O</span>Overview</button>
+          <button class="nav-tab" type="button" data-view="routine"><span aria-hidden="true">M</span>Morning</button>
+          <button class="nav-tab" type="button" data-view="workout"><span aria-hidden="true">W</span>Workout</button>
+          <button class="nav-tab" type="button" data-view="planner"><span aria-hidden="true">P</span>Planner</button>
+        </nav>
+
+        <section class="daily-settings" aria-label="Daily settings">
+          <label>
+            Wake
+            <input id="wakeTime" type="time">
+          </label>
+          <label>
+            Start work
+            <input id="workStart" type="time">
+          </label>
+          <label>
+            Energy
+            <input id="energy" type="range" min="1" max="5" step="1">
+          </label>
+          <output id="energyText" for="energy"></output>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="topbar" aria-label="Daily summary">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h2 id="dailyFocus"></h2>
+          </div>
+          <div class="summary-strip">
+            <div>
+              <span id="routineScore">0%</span>
+              <small>routine</small>
+            </div>
+            <div>
+              <span id="workoutMinutes">0</span>
+              <small>training min</small>
+            </div>
+            <div>
+              <span id="plannedMinutes">0</span>
+              <small>planned min</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="view active" id="dashboardView">
+          <div class="dashboard-grid">
+            <section class="panel progress-panel">
+              <div class="panel-heading">
+                <h3>Readiness</h3>
+              <button class="icon-button" id="resetDay" type="button" aria-label="Reset today" title="Reset today">R</button>
+              </div>
+              <div class="rings">
+                <div class="ring" style="--value: 0" id="routineRing">
+                  <strong id="routineRingText">0%</strong>
+                  <span>routine</span>
+                </div>
+                <div class="ring workout-ring" style="--value: 0" id="workoutRing">
+                  <strong id="workoutRingText">0%</strong>
+                  <span>workout</span>
+                </div>
+              </div>
+              <p id="coachNote" class="coach-note"></p>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Next Blocks</h3>
+              </div>
+              <div id="nextBlocks" class="timeline compact"></div>
+            </section>
+
+            <section class="panel wide-panel">
+              <div class="panel-heading">
+                <h3>Priority Queue</h3>
+                <button class="text-button" id="quickPlan" type="button">Plan day</button>
+              </div>
+              <div id="priorityQueue" class="task-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="routineView">
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Morning Routine</h3>
+                <button class="icon-button" id="addRoutineItem" type="button" aria-label="Add routine step" title="Add step">+</button>
+              </div>
+              <div id="routineList" class="check-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Add Step</h3>
+              </div>
+              <form id="routineForm" class="stacked-form">
+                <label>
+                  Step
+                  <input id="routineName" type="text" placeholder="Meditation" required>
+                </label>
+                <label>
+                  Minutes
+                  <input id="routineDuration" type="number" min="1" max="120" value="10" required>
+                </label>
+                <button class="primary-button" type="submit">Add to morning</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="workoutView">
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Workout Log</h3>
+                <button class="text-button" id="loadWorkoutTemplate" type="button">Use template</button>
+              </div>
+              <div id="workoutList" class="workout-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Add Exercise</h3>
+              </div>
+              <form id="workoutForm" class="stacked-form">
+                <label>
+                  Exercise
+                  <input id="exerciseName" type="text" placeholder="Goblet squat" required>
+                </label>
+                <div class="form-row">
+                  <label>
+                    Sets
+                    <input id="exerciseSets" type="number" min="1" max="20" value="3" required>
+                  </label>
+                  <label>
+                    Reps
+                    <input id="exerciseReps" type="number" min="1" max="100" value="10" required>
+                  </label>
+                </div>
+                <label>
+                  Minutes
+                  <input id="exerciseMinutes" type="number" min="1" max="180" value="12" required>
+                </label>
+                <button class="primary-button" type="submit">Add exercise</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="plannerView">
+          <div class="planner-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Tasks</h3>
+                <button class="icon-button" id="clearTasks" type="button" aria-label="Clear completed tasks" title="Clear completed">C</button>
+              </div>
+              <form id="taskForm" class="task-form">
+                <input id="taskName" type="text" placeholder="Deep work, errands, study..." required>
+                <input id="taskMinutes" type="number" min="5" max="480" step="5" value="45" aria-label="Task minutes" required>
+                <select id="taskPriority" aria-label="Task priority">
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                <button class="icon-button solid" type="submit" aria-label="Add task" title="Add task">+</button>
+              </form>
+              <div id="taskList" class="task-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Generated Day</h3>
+                <button class="text-button" id="buildSchedule" type="button">Rebuild</button>
+              </div>
+              <div id="scheduleTimeline" class="timeline"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyStateTemplate">
+      <p class="empty-state">Nothing here yet.</p>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
